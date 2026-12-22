@@ -6,7 +6,7 @@ import SectionWrapper from './SectionWrapper';
 // Counts up from 0 once the number scrolls into view.
 const Counter = ({ value, prefix = '', suffix = '' }) => {
     const ref = useRef(null);
-    const inView = useInView(ref, { once: true, margin: '-60px' });
+    const inView = useInView(ref, { once: true, margin: '-60px 0px' });
     const target = Number(value) || 0;
     const [display, setDisplay] = useState(0);
 

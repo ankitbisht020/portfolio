@@ -31,6 +31,7 @@ Redeploy after adding variables.
 - `stats` (array): numbers for the Impact section, e.g. `{ "value": 35, "suffix": "%", "label": "Lower API latency" }`.
   Without it the section shows counts of projects, skills, companies and achievements.
 - `projects[n].desc` (string or array of strings): shown in the project details modal.
+- `projects[n].type` (optional): "Client project", "Company product" or "Personal project", shown on the project card.
 
 ## Freelance update (December 2026)
 

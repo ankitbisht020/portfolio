@@ -9,7 +9,10 @@ const sectionVariants = {
 const SectionWrapper = ({ children, id, className }) => {
 
     const [ref, inView] = useInView({
-        threshold: 0.2,
+        // Fire once the section's top is on screen. A share of the section's own height
+        // is never reached on small phones when the section is very tall (Projects).
+        threshold: 0,
+        rootMargin: '0px 0px -15% 0px',
         triggerOnce: true
     });
 

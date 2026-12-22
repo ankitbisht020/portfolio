@@ -12,9 +12,16 @@ const linkButtons = [
     { key: 'video', label: 'Demo video', Icon: FaVideo },
 ];
 
+// Optional "type" on a project says who it was built for.
+const typeDot = {
+    'Client project': 'bg-emerald-500',
+    'Company product': 'bg-sky-500',
+    'Personal project': 'bg-violet-500',
+};
+
 // forwardRef lets AnimatePresence (popLayout) measure the card while it animates out.
 const Project = forwardRef(function Project({ project, onOpen }, outerRef) {
-    const { name, image, category, techstack, links = {} } = project;
+    const { name, image, category, type, techstack, links = {} } = project;
     const chips = splitStack(techstack);
     const tiltRef = useRef(null);
     const [canTilt, setCanTilt] = useState(false);
@@ -77,6 +84,12 @@ const Project = forwardRef(function Project({ project, onOpen }, outerRef) {
                         <h3 className="text-xl font-medium">{name}</h3>
                         <span className="shrink-0 text-xs text-violet-700 dark:text-violet-400 bg-violet-50 dark:bg-violet-900/20 rounded px-2 py-1 capitalize">{category}</span>
                     </div>
+                    {type && (
+                        <p className="flex items-center gap-2 -mt-1.5 text-sm text-gray-500 dark:text-gray-400">
+                            <span className={`h-2 w-2 rounded-full ${typeDot[type] || 'bg-gray-400'}`} aria-hidden="true" />
+                            {type}
+                        </p>
+                    )}
                     <ul className="flex flex-wrap gap-1.5" aria-label="Tech stack">
                         {chips.slice(0, 5).map((t) => (
                             <li key={t} className="text-xs text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-grey-900 rounded-md px-2 py-1">{t}</li>
