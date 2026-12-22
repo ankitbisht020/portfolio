@@ -3,8 +3,10 @@ import Image from 'next/image'
 import { Link as ScrollLink } from 'react-scroll'
 import Typewriter from 'typewriter-effect';
 import { IoIosArrowForward } from 'react-icons/io';
-import { FiTerminal } from 'react-icons/fi';
 import wavingHand from '@/public/waving-hand.gif';
+import { goTo } from '@/lib/scroll';
+import { useSeason } from './seasonal/SeasonProvider';
+import SantaHat from './seasonal/SantaHat';
 
 // Floating tech badges around the avatar (position + size for up to four icons).
 const badgeStyles = [
@@ -14,19 +16,23 @@ const badgeStyles = [
     { wrap: "-bottom-10 -right-8 lg:-bottom-0 lg:right-6 w-14 md:w-16 h-14 md:h-16", img: "h-10 w-10" },
 ];
 
-const Hero = ({ mainData }) => {
+const Hero = ({ mainData, freelance = {} }) => {
 
     const { name, titles = [], heroImage, shortDesc, techStackImages = [] } = mainData
     const [shortcut, setShortcut] = useState('Ctrl K')
+    const { config: season } = useSeason()
+    const available = freelance.available !== false
 
     useEffect(() => {
         if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) setShortcut('⌘ K')
     }, [])
 
     return (
-        <section id='home' className="dark:bg-grey-900 relative min-h-screen w-full mx-auto overflow-hidden">
+        <section id='home' className="relative min-h-screen w-full mx-auto overflow-hidden">
 
-            <div className="absolute -z-10 inset-0">
+            {/* Light-mode backdrop. In dark mode the page background shows through instead,
+                so the seasonal snow (behind the content) stays visible. */}
+            <div className="absolute -z-10 inset-0 dark:hidden">
                 <Image
                     src="/herobg.jpg"
                     fill
@@ -40,10 +46,29 @@ const Hero = ({ mainData }) => {
             <div className="py-16 lg:py-48 flex flex-col-reverse lg:flex-row justify-around gap-10 lg:gap-0">
 
                 <div className="flex flex-col gap-4 md:gap-6 text-left lg:w-1/2 2xl:w-1/3 mx-4 md:mx-6 xl:mx-0">
-                    <div className="flex items-center gap-1">
-                        <Image unoptimized={true} alt='' width={30} height={30} src={wavingHand} />
+                    {freelance.status && (
+                        <ScrollLink
+                            to="contact"
+                            offset={-60}
+                            smooth={true}
+                            duration={500}
+                            className="w-fit flex items-center gap-2.5 cursor-pointer text-xs md:text-sm font-medium py-1.5 pl-3 pr-3.5 rounded-full bg-white/80 dark:bg-grey-800/80 border border-gray-200 dark:border-grey-800 hover:border-emerald-400 dark:hover:border-emerald-700 backdrop-blur transition-colors"
+                        >
+                            <span className="relative flex h-2.5 w-2.5">
+                                <span className={`absolute inline-flex h-full w-full rounded-full opacity-75 motion-safe:animate-ping ${available ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+                                <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${available ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                            </span>
+                            {freelance.status}
+                        </ScrollLink>
+                    )}
+                    <div className="flex items-center gap-1.5">
+                        {season ? (
+                            <span aria-hidden="true" className="text-2xl leading-none">{season.emoji}</span>
+                        ) : (
+                            <Image unoptimized={true} alt='' width={30} height={30} src={wavingHand} />
+                        )}
                         <p className="text-lg md:text-xl mt-2 md:mt-1.5">
-                            Hey
+                            {season ? season.greeting : 'Hey'}
                         </p>
                     </div>
                     <h1 className="text-4xl md:text-6xl font-bold relative">
@@ -72,37 +97,42 @@ const Hero = ({ mainData }) => {
 
                     <div className="flex flex-wrap items-center gap-3">
                         <ScrollLink
-                            className="w-fit text-sm md:text-base py-2 px-4 cursor-pointer flex items-center gap-1 rounded-md bg-violet-600 hover:bg-violet-700 dark:bg-violet-700 hover:dark:bg-violet-800 transition-colors group text-white"
-                            to={'about'}
+                            className="w-fit text-sm md:text-base py-2.5 px-5 cursor-pointer flex items-center gap-1 rounded-md bg-violet-600 hover:bg-violet-700 dark:bg-violet-700 hover:dark:bg-violet-800 shadow-lg shadow-violet-600/25 transition-colors group text-white"
+                            to={'contact'}
                             offset={-60}
                             smooth={true}
                             duration={500}
                             isDynamic={true}
                         >
-                            About Me
+                            Start a project
                             <IoIosArrowForward className='group-hover:translate-x-1 transition-transform' />
                         </ScrollLink>
                         <ScrollLink
-                            className="w-fit text-sm md:text-base py-2 px-4 cursor-pointer flex items-center gap-2 rounded-md border border-violet-600 text-violet-700 dark:text-violet-400 hover:bg-violet-50 dark:hover:bg-violet-900/20 transition-colors"
-                            to={'terminal'}
+                            className="w-fit text-sm md:text-base py-2.5 px-5 cursor-pointer flex items-center gap-2 rounded-md border border-violet-600 text-violet-700 dark:text-violet-400 hover:bg-violet-50 dark:hover:bg-violet-900/20 transition-colors"
+                            to={'projects'}
                             offset={-60}
                             smooth={true}
                             duration={500}
                             isDynamic={true}
                         >
-                            <FiTerminal />
-                            Open terminal
+                            See my work
                         </ScrollLink>
                     </div>
                     <p className="hidden sm:block text-xs text-gray-500 dark:text-gray-400">
-                        Tip: press <kbd className="px-1.5 py-0.5 rounded bg-white/70 dark:bg-grey-800 border border-gray-200 dark:border-grey-800">{shortcut}</kbd> to jump anywhere on this page.
+                        Tip: press <kbd className="px-1.5 py-0.5 rounded bg-white/70 dark:bg-grey-800 border border-gray-200 dark:border-grey-800">{shortcut}</kbd> to jump anywhere, or{' '}
+                        <button type="button" onClick={() => goTo('terminal')} className="underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-400">
+                            open the terminal
+                        </button>.
                     </p>
                 </div>
 
                 <div className="relative mx-auto lg:mx-0 mt-12 md:mt-16 lg:mt-0">
-                    <div className="w-56 h-56 md:w-80 md:h-80 lg:-translate-x-16">
+                    <div className="relative w-56 h-56 md:w-80 md:h-80 lg:-translate-x-16">
                         {heroImage && (
                             <Image alt={name} width={640} height={640} priority sizes="(min-width: 768px) 320px, 224px" className="rounded-full w-full h-full object-cover" src={heroImage} />
+                        )}
+                        {season?.hat && (
+                            <SantaHat className="absolute -top-[16%] -left-[6%] w-[48%] origin-bottom-right animate-hat-drop" />
                         )}
                     </div>
 

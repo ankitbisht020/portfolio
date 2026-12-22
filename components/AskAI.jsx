@@ -7,9 +7,9 @@ import { FiSend } from 'react-icons/fi';
 import { BiLoaderAlt } from 'react-icons/bi';
 
 const SUGGESTIONS = [
+    'What services does he offer?',
     'What has he built with AI?',
-    'Summarize his work experience',
-    'Which backend tech does he use?',
+    'How does a project with him work?',
 ];
 
 // Floating chat that answers questions grounded in the portfolio data (see app/api/ask/route.js).

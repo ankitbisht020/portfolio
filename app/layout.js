@@ -1,6 +1,7 @@
 import './globals.css';
 import { Poppins } from 'next/font/google';
 import Providers from './providers';
+import { SITE_URL } from '@/lib/siteUrl';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -10,7 +11,15 @@ const poppins = Poppins({
 
 // Page-level title/description come from Firebase in app/page.jsx (generateMetadata).
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
   icons: { icon: '/favicon.ico' },
+};
+
+export const viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f9fafb' },
+    { media: '(prefers-color-scheme: dark)', color: '#120f16' },
+  ],
 };
 
 export default function RootLayout({ children }) {

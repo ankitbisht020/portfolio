@@ -2,12 +2,40 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTheme } from 'next-themes';
 import { toast } from 'react-toastify';
 import SectionWrapper from './SectionWrapper';
+import { useSeason } from './seasonal/SeasonProvider';
 import { goTo, copyText } from '@/lib/scroll';
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF, hasLink, socialName } from '@/lib/site';
 
 const PROMPT = 'guest@ankit:~$';
-const QUICK = ['help', 'whoami', 'skills', 'projects', 'experience', 'contact'];
-const SECTIONS = ['home', 'about', 'impact', 'skills', 'projects', 'experience', 'contact'];
+const QUICK = ['help', 'whoami', 'services', 'projects', 'hire', 'contact'];
+const SECTIONS = ['home', 'about', 'services', 'impact', 'skills', 'projects', 'process', 'experience', 'faq', 'contact'];
+
+// A small tree for the "xmas" command; the ornaments are coloured when printed.
+const TREE = [
+    '        ★',
+    '       /o\\',
+    '      /o*o\\',
+    '     /*o*o*\\',
+    '    /o*o*o*o\\',
+    '   /*o*o*o*o*\\',
+    '        ||',
+];
+
+const Tree = () => (
+    <span className="block leading-tight">
+        {TREE.map((row, i) => (
+            <span key={i} className="block whitespace-pre">
+                {[...row].map((ch, j) => {
+                    if (ch === '★') return <span key={j} className="text-amber-300">★</span>;
+                    if (ch === 'o') return <span key={j} className={(i + j) % 2 ? 'text-red-400' : 'text-sky-300'}>o</span>;
+                    if (ch === '*') return <span key={j} className="text-amber-200">*</span>;
+                    if (ch === '|') return <span key={j} className="text-amber-700">|</span>;
+                    return <span key={j} className="text-emerald-400">{ch}</span>;
+                })}
+            </span>
+        ))}
+    </span>
+);
 
 const A = ({ href, children }) => (
     <a href={href} target="_blank" rel="noreferrer" className="text-sky-300 underline underline-offset-2 hover:text-sky-200">
@@ -19,9 +47,10 @@ const Muted = ({ children }) => <span className="text-gray-500">{children}</span
 
 // Every command returns lines to print. Commands read straight from the Firebase data,
 // so the terminal stays in sync with the rest of the site.
-const buildCommands = (data, { run, getCommands, setTheme, resolvedTheme }) => {
-    const { main = {}, about = {}, skills = [], projects = [], experiences = [], educations = [], achievements = [], socials = [] } = data;
+const buildCommands = (data, { run, getCommands, setTheme, resolvedTheme, season, snow, setSnow }) => {
+    const { main = {}, about = {}, skills = [], projects = [], experiences = [], educations = [], achievements = [], socials = [], services = [], freelance = {} } = data;
     const latestProjects = [...projects].reverse();
+    const firstName = main.name?.split(' ')[0] || 'me';
 
     return {
         help: {
@@ -47,6 +76,29 @@ const buildCommands = (data, { run, getCommands, setTheme, resolvedTheme }) => {
             ],
         },
         about: { desc: 'The longer story', run: () => [about.about] },
+        services: {
+            desc: 'What I can build for you',
+            run: () => [
+                ...services.map((s, i) => (
+                    <span key={`${s.title}-${i}`}>
+                        <span className="text-amber-300">[{i + 1}]</span> <span className="text-white">{s.title}</span> <Muted>— {s.desc}</Muted>
+                    </span>
+                )),
+                <Muted key="tip">Type &quot;hire&quot; to start a project.</Muted>,
+            ],
+        },
+        hire: {
+            desc: `Start a project with ${firstName}`,
+            run: () => {
+                setTimeout(() => goTo('contact'), 700);
+                return [
+                    <span key="s" className={freelance.available === false ? 'text-amber-300' : 'text-emerald-300'}>
+                        ● {freelance.status || 'Open to new projects'}
+                    </span>,
+                    'Taking you to the project form…',
+                ];
+            },
+        },
         skills: {
             desc: 'Tech stack by category (try: skills backend)',
             run: (args) => {
@@ -148,6 +200,26 @@ const buildCommands = (data, { run, getCommands, setTheme, resolvedTheme }) => {
                 return [`Theme set to ${next}.`];
             },
         },
+        snow: {
+            desc: 'Let it snow (snow on | snow off)',
+            hidden: !season,
+            run: (args) => {
+                const next = args[0] === 'on' ? true : args[0] === 'off' ? false : !snow;
+                setSnow(next);
+                return [next ? <span key="s" className="text-sky-300">❄ Snow is falling.</span> : 'Snow stopped.'];
+            },
+        },
+        xmas: {
+            desc: 'A little holiday spirit',
+            hidden: !season,
+            run: () => [
+                <Tree key="t" />,
+                <span key="m" className="text-emerald-300">
+                    {season === 'newyear' ? `Happy New Year ${new Date().getFullYear()}!` : 'Merry Christmas and happy holidays!'}
+                </span>,
+                <Muted key="h">Planning something for the new year? Type &quot;hire&quot;.</Muted>,
+            ],
+        },
         clear: { desc: 'Clear the screen', run: () => null },
         sudo: {
             desc: 'Try it',
@@ -165,6 +237,8 @@ const buildCommands = (data, { run, getCommands, setTheme, resolvedTheme }) => {
 
 const Terminal = ({ data }) => {
     const { resolvedTheme, setTheme } = useTheme();
+    const { season, snow, setSnow } = useSeason();
+    const quick = season ? [...QUICK, 'xmas'] : QUICK;
     const [lines, setLines] = useState(() => [
         { type: 'out', content: [`Welcome to ${data.main?.name?.split(' ')[0] || 'my'}'s terminal. Type "help" to see what you can do, or tap a command below.`] },
     ]);
@@ -193,9 +267,9 @@ const Terminal = ({ data }) => {
     };
 
     const commands = useMemo(
-        () => buildCommands(data, { run, getCommands: () => commandsRef.current, setTheme, resolvedTheme }),
+        () => buildCommands(data, { run, getCommands: () => commandsRef.current, setTheme, resolvedTheme, season, snow, setSnow }),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [data, resolvedTheme]
+        [data, resolvedTheme, season, snow]
     );
     commandsRef.current = commands;
 
@@ -285,7 +359,7 @@ const Terminal = ({ data }) => {
                 </div>
 
                 <div className="flex flex-wrap gap-2 px-4 py-3 border-t border-grey-800 bg-grey-900">
-                    {QUICK.map((c) => (
+                    {quick.map((c) => (
                         <button
                             key={c}
                             type="button"

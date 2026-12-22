@@ -3,19 +3,26 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTheme } from 'next-themes';
 import { toast } from 'react-toastify';
-import { FiSearch, FiArrowRight, FiCopy, FiFileText, FiMoon, FiPhone, FiSun, FiTerminal, FiFolder, FiExternalLink } from 'react-icons/fi';
+import { FiSearch, FiArrowRight, FiCopy, FiFileText, FiMoon, FiPhone, FiSun, FiTerminal, FiFolder, FiExternalLink, FiSend, FiCalendar } from 'react-icons/fi';
+import { FaRegSnowflake } from 'react-icons/fa';
 import { HiSparkles } from 'react-icons/hi';
 import { goTo, copyText } from '@/lib/scroll';
 import { CONTACT_EMAIL, CONTACT_PHONE, hasLink, socialName } from '@/lib/site';
+import { useSeason } from './seasonal/SeasonProvider';
 
+// "when" hides a section the page does not render (for example, no testimonials yet).
 const SECTIONS = [
     { id: 'home', label: 'Home' },
     { id: 'about', label: 'About me' },
+    { id: 'services', label: 'Services', when: (d) => d.services?.length },
     { id: 'impact', label: 'Impact & achievements' },
     { id: 'skills', label: 'Tech stack' },
     { id: 'projects', label: 'Projects' },
+    { id: 'testimonials', label: 'Testimonials', when: (d) => d.testimonials?.length },
+    { id: 'process', label: 'How I work', when: (d) => d.process?.length },
     { id: 'experience', label: 'Experience & education' },
     { id: 'terminal', label: 'Terminal' },
+    { id: 'faq', label: 'FAQ', when: (d) => d.faq?.length },
     { id: 'contact', label: 'Contact' },
 ];
 
@@ -32,6 +39,7 @@ const CommandPalette = ({ data, aiEnabled }) => {
     const inputRef = useRef(null);
     const listRef = useRef(null);
     const { resolvedTheme, setTheme } = useTheme();
+    const { season, snow, toggleSnow } = useSeason();
 
     useEffect(() => {
         const onKey = (e) => {
@@ -64,8 +72,11 @@ const CommandPalette = ({ data, aiEnabled }) => {
 
     const items = useMemo(() => {
         const resumeUrl = data.about?.resumeUrl;
+        const callUrl = data.about?.callUrl;
         const list = [
-            ...SECTIONS.map((s) => ({ group: 'Go to', label: s.label, hint: s.id, Icon: s.id === 'terminal' ? FiTerminal : FiArrowRight, run: () => goTo(s.id) })),
+            ...SECTIONS.filter((s) => !s.when || s.when(data)).map((s) => ({ group: 'Go to', label: s.label, hint: s.id, Icon: s.id === 'terminal' ? FiTerminal : FiArrowRight, run: () => goTo(s.id) })),
+            { group: 'Actions', label: 'Start a project', hint: 'hire freelance quote contact', Icon: FiSend, run: () => goTo('contact') },
+            hasLink(callUrl) && { group: 'Actions', label: 'Book a call', hint: 'meeting calendar schedule', Icon: FiCalendar, run: () => window.open(callUrl, '_blank', 'noopener') },
             {
                 group: 'Actions',
                 label: resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode',
@@ -88,6 +99,7 @@ const CommandPalette = ({ data, aiEnabled }) => {
                 run: async () => ((await copyText(CONTACT_PHONE)) ? toast.success('Phone number copied!') : toast.info(CONTACT_PHONE)),
             },
             hasLink(resumeUrl) && { group: 'Actions', label: 'Open resume', hint: 'cv pdf', Icon: FiFileText, run: () => window.open(resumeUrl, '_blank', 'noopener') },
+            season && { group: 'Actions', label: snow ? 'Turn snow off' : 'Let it snow', hint: 'christmas snow winter', Icon: FaRegSnowflake, run: toggleSnow },
             aiEnabled && { group: 'Actions', label: 'Ask AI about me', hint: 'chat assistant', Icon: HiSparkles, run: () => window.dispatchEvent(new Event('open-ask-ai')) },
             ...[...(data.projects || [])].reverse().map((p) => ({
                 group: 'Projects',
@@ -108,7 +120,7 @@ const CommandPalette = ({ data, aiEnabled }) => {
             })),
         ];
         return list.filter(Boolean);
-    }, [data, aiEnabled, resolvedTheme, setTheme]);
+    }, [data, aiEnabled, resolvedTheme, setTheme, season, snow, toggleSnow]);
 
     const filtered = query.trim() ? items.filter((i) => matches(i, query)) : items;
 
