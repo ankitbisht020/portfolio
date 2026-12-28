@@ -40,9 +40,9 @@ Redeploy after adding variables.
 - Hero: "Available for freelance projects" badge, "Start a project" and "See my work" buttons.
 - Header: Services link and a "Hire me" button.
 - Contact: project-type and budget fields, a "what happens next" panel, an optional "Book a call" button (set `about.callUrl` to your Calendly or Cal.com link).
-- Terminal: `services`, `hire`, and in season `snow` and `xmas`. The command menu has "Start a project" and "Book a call".
+- Terminal: `services`, `hire`, and in season `snow` plus `xmas` (Christmas) or `newyear` (New Year). The command menu has "Start a project" and "Book a call".
 - SEO: page title says "Freelance …", a generated link-preview image (`app/opengraph-image.jsx`), structured data, `sitemap.xml` and `robots.txt`.
-- Seasonal mode (`lib/season.js`): snow, a Santa hat and a festive greeting from Dec 15 to Dec 31, a New Year greeting from Jan 1 to Jan 6, then everything switches off on its own. Visitors can turn the snow off with the ❄ button. Preview with `?season=christmas`, `?season=newyear` or `?season=off`.
+- Seasonal mode (`lib/season.js`): snow, a Santa hat and a festive greeting from Dec 15 to Dec 25, a New Year greeting from Dec 26 to Jan 6, then everything switches off on its own. Visitors can turn the snow off with the ❄ button. Preview with `?season=christmas`, `?season=newyear` or `?season=off`.
 - Removed unused packages (SendGrid, axios, Firebase SDK, `@next/font`, `@react-icons/all-files`) and replaced the deprecated `emailjs-com` with `@emailjs/browser`.
 
 ### Editing the freelance content from Firebase
