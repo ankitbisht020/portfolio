@@ -45,9 +45,24 @@ const A = ({ href, children }) => (
 
 const Muted = ({ children }) => <span className="text-gray-500">{children}</span>;
 
+// The year being welcomed: from Dec 26 the New Year greeting is for next year.
+const upcomingYear = (date = new Date()) => date.getFullYear() + (date.getMonth() === 11 ? 1 : 0);
+
 // Every command returns lines to print. Commands read straight from the Firebase data,
 // so the terminal stays in sync with the rest of the site.
 const buildCommands = (data, { run, getCommands, setTheme, resolvedTheme, season, snow, setSnow }) => {
+    const holiday = () =>
+        season === 'newyear'
+            ? [
+                  <span key="m" className="text-amber-300">🎉 Happy New Year {upcomingYear()}!</span>,
+                  <Muted key="h">Planning something for {upcomingYear()}? Type &quot;hire&quot;.</Muted>,
+              ]
+            : [
+                  <Tree key="t" />,
+                  <span key="m" className="text-emerald-300">Merry Christmas and happy holidays!</span>,
+                  <Muted key="h">Planning something for the new year? Type &quot;hire&quot;.</Muted>,
+              ];
+
     const { main = {}, about = {}, skills = [], projects = [], experiences = [], educations = [], achievements = [], socials = [], services = [], freelance = {} } = data;
     const latestProjects = [...projects].reverse();
     const firstName = main.name?.split(' ')[0] || 'me';
@@ -211,14 +226,13 @@ const buildCommands = (data, { run, getCommands, setTheme, resolvedTheme, season
         },
         xmas: {
             desc: 'A little holiday spirit',
-            hidden: !season,
-            run: () => [
-                <Tree key="t" />,
-                <span key="m" className="text-emerald-300">
-                    {season === 'newyear' ? `Happy New Year ${new Date().getFullYear()}!` : 'Merry Christmas and happy holidays!'}
-                </span>,
-                <Muted key="h">Planning something for the new year? Type &quot;hire&quot;.</Muted>,
-            ],
+            hidden: season !== 'christmas',
+            run: holiday,
+        },
+        newyear: {
+            desc: 'Ring in the new year',
+            hidden: season !== 'newyear',
+            run: holiday,
         },
         clear: { desc: 'Clear the screen', run: () => null },
         sudo: {
@@ -238,7 +252,7 @@ const buildCommands = (data, { run, getCommands, setTheme, resolvedTheme, season
 const Terminal = ({ data }) => {
     const { resolvedTheme, setTheme } = useTheme();
     const { season, snow, setSnow } = useSeason();
-    const quick = season ? [...QUICK, 'xmas'] : QUICK;
+    const quick = season ? [...QUICK, season === 'newyear' ? 'newyear' : 'xmas'] : QUICK;
     const [lines, setLines] = useState(() => [
         { type: 'out', content: [`Welcome to ${data.main?.name?.split(' ')[0] || 'my'}'s terminal. Type "help" to see what you can do, or tap a command below.`] },
     ]);

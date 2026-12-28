@@ -13,8 +13,8 @@ so the site updates within a minute of an edit, without a redeploy.
 - **Project enquiry form:** project type and budget fields, EmailJS delivery and an optional auto-reply.
 - **Interactive extras:** a working terminal (`help`, `services`, `hire`…), a ⌘K / Ctrl+K command menu,
   and an AI assistant that answers questions from the portfolio data.
-- **Seasonal mode:** snow, a Santa hat and a festive greeting from Dec 15 to Jan 6, switched on and off
-  by date.
+- **Seasonal mode:** snow, a Santa hat and a Christmas greeting from Dec 15 to Dec 25, then snow and a
+  New Year greeting until Jan 6, switched on and off by date.
 - **SEO:** generated link-preview image, structured data, sitemap and robots.txt.
 - Dark mode, reduced-motion support, Vercel Analytics.
 
